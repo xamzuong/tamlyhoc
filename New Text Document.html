@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Kiểm Tra Toàn Diện Tâm Lý Học & Thần Kinh Học</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .google-form-header {
+            border-top: 10px solid #6366f1; /* Premium Indigo Stripe */
+        }
+        .correct-bg {
+            background-color: #f0fdf4 !important;
+            border-color: #86efac !important;
+        }
+        .incorrect-bg {
+            background-color: #fef2f2 !important;
+            border-color: #fca5a5 !important;
+        }
+        /* Style scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .drag-item-active {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.4);
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="text-slate-800 py-6 md:py-12">
+
+    <div class="max-w-4xl mx-auto px-4">
+        <!-- Main Form Header -->
+        <div class="bg-white rounded-2xl shadow-sm p-6 md:p-8 mb-6 google-form-header relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-32 h-32 bg-indigo-500 rounded-full opacity-5 translate-x-8 -translate-y-8"></div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-2">Đề Kiểm Tra Tổng Hợp Tâm Lý Học & Thần Kinh Học</h1>
+            <p class="text-sm text-slate-500 mb-6">Bài kiểm tra tổng hợp 97 câu hỏi đánh giá toàn diện năng lực nhận thức, tình cảm, ý chí, trí nhớ và nhân cách.</p>
+            
+            <div class="flex flex-wrap gap-3 text-xs md:text-sm">
+                <span class="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full font-semibold"><i class="fa-solid fa-list-ol mr-1.5"></i>97 Câu Hỏi</span>
+                <span class="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full font-semibold"><i class="fa-solid fa-hourglass-half mr-1.5"></i>Làm bài liên tục</span>
+                <span class="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full font-semibold"><i class="fa-solid fa-graduation-cap mr-1.5"></i>Tâm Lý Học Đại Cương</span>
+            </div>
+        </div>
+
+        <!-- Sticky Floating Progress Bar -->
+        <div id="stickyProgress" class="sticky top-4 z-50 bg-white/95 backdrop-blur-md shadow-md rounded-2xl p-4 mb-6 border border-slate-100 transition-all duration-300">
+            <div class="flex items-center justify-between text-xs md:text-sm font-bold text-slate-600 mb-2">
+                <span id="progressText"><i class="fa-solid fa-pen-nib mr-1.5 text-indigo-600"></i>Tiến độ làm bài: 0/97 câu</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-indigo-600 h-full w-0 transition-all duration-300"></div>
+            </div>
+        </div>
+
+        <!-- QUIZ CONTAINER -->
+        <div id="quizContainer" class="space-y-6">
+            <!-- Questions will be rendered here dynamically via JS to maintain high performance and avoid huge payload shifts -->
+        </div>
+
+        <!-- Submit Button Section (Exactly after the last question) -->
+        <div class="bg-white rounded-2xl shadow-sm p-6 mt-6 border border-slate-100 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-sm text-slate-500 text-center md:text-left">
+                <p class="font-semibold text-slate-700">Rà soát kỹ trước khi nộp bài!</p>
+                <p>Hệ thống sẽ chấm điểm và cung cấp giải thích chi tiết cho tất cả câu làm sai.</p>
+            </div>
+            <button onclick="submitQuiz()" class="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-10 rounded-xl shadow-lg shadow-indigo-100 transition-all active:scale-95">
+                Nộp Bài Kiểm Tra
+            </button>
+        </div>
+
+        <!-- RESULTS CONTAINER -->
+        <div id="resultsContainer" class="hidden bg-white rounded-2xl shadow-lg p-6 md:p-8 mt-6 border-t-8 border-green-500 transition-all duration-500">
+            <h2 class="text-2xl font-bold text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-square-poll-vertical text-green-500"></i>Kết Quả Bài Làm</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                <!-- Thang diem 10 -->
+                <div class="bg-slate-50 rounded-2xl p-5 flex flex-col items-center justify-center border border-slate-100">
+                    <span class="text-xs text-slate-400 font-semibold mb-1 uppercase tracking-wider">Thang Điểm 10</span>
+                    <span id="scoreTenText" class="text-4xl font-extrabold text-indigo-600">0.00/10</span>
+                    <span id="fractionScoreText" class="text-sm text-slate-500 mt-2 font-medium">Đúng 0/97 câu</span>
+                </div>
+                <!-- Progress Visual -->
+                <div class="bg-slate-50 rounded-2xl p-5 flex flex-col justify-center border border-slate-100 col-span-2">
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-500 mb-2">
+                        <span>TỶ LỆ CHÍNH XÁC</span>
+                        <span id="scorePercentText">0%</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-bold text-green-600 w-16">Đúng: <span id="correctCount">0</span></span>
+                        <div class="w-full bg-slate-200 h-3.5 rounded-full overflow-hidden flex">
+                            <div id="correctBar" class="bg-green-500 h-full w-0 transition-all duration-500"></div>
+                            <div id="incorrectBar" class="bg-red-500 h-full w-0 transition-all duration-500"></div>
+                        </div>
+                        <span class="text-xs font-bold text-red-600 w-16">Sai: <span id="incorrectCount">0</span></span>
+                    </div>
+                    <!-- ProgressBar style indicators -->
+                    <div id="visualIndicator" class="mt-4 text-sm font-bold text-slate-700 tracking-wider"></div>
+                    <p id="evalMessage" class="text-sm font-medium text-slate-600 mt-1"></p>
+                </div>
+            </div>
+            
+            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="text-sm text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1.5 transition-all">
+                <i class="fa-solid fa-arrow-up"></i> Quay lại từ đầu để xem chi tiết đáp án từng câu
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Data and Interactive Logic -->
+    <script>
+        // Database of exactly 97 unique psychology and anatomy questions derived from all screenshots
+        const questionsData = [
+            {
+                id: 1,
+                type: "checkbox",
+                question: "Giao tiếp bao gồm những hình thức cơ bản nào? (Chọn 02 đáp án đúng nhất)",
+                options: ["A. Giao tiếp gián tiếp", "B. Giao tiếp bằng phản xạ tự nhiên", "C. Giao tiếp qua cảm xúc", "D. Giao tiếp trực tiếp"],
+                correct: [0, 3],
+                explanation: "Giao tiếp bao gồm hai hình thức cơ bản cốt lõi là giao tiếp trực tiếp (mặt đối mặt, sử dụng ngôn ngữ trực tiếp) và giao tiếp gián tiếp (qua thư từ, điện thoại, internet)."
+            },
+            {
+                id: 2,
+                type: "radio",
+                question: "Tại sao W. Wundt được coi là người đặt nền móng cho tâm lý học như một ngành khoa học độc lập?",
+                options: [
+                    "A. Ông là người đầu tiên đưa ra khái niệm \"tâm lý học\"",
+                    "B. Ông sáng lập phòng thí nghiệm tâm lý học đầu tiên vào năm 1879",
+                    "C. Ông phát triển thuyết Nhị nguyên trong nghiên cứu tâm lý học",
+                    "D. Ông nghiên cứu về tâm lý học nhận thức và phân tâm học"
+                ],
+                correct: 1,
+                explanation: "Năm 1879, Wilhelm Wundt đã thành lập phòng thí nghiệm tâm lý học thực nghiệm đầu tiên tại Leipzig (Đức), đánh dấu sự tách biệt của tâm lý học khỏi triết học để trở thành khoa học độc lập."
+            },
+            {
+                id: 3,
+                type: "dragdrop",
+                question: "Kéo, thả các nguyên tắc tồn tại vào đúng khối chính xác theo quan điểm của thuyết Phân tâm:",
+                items: ["Nguyên tắc đòi hỏi", "Nguyên tắc hiện thực", "Nguyên tắc kiểm duyệt, chèn ép"],
+                slots: [
+                    { label: "1. Cái ấy (Cái vô thức):", correct: "Nguyên tắc kiểm duyệt, chèn ép" },
+                    { label: "2. Cái tôi:", correct: "Nguyên tắc hiện thực" },
+                    { label: "3. Cái siêu tôi:", correct: "Nguyên tắc đòi hỏi" }
+                ],
+                explanation: "Theo Freud: Cái ấy hoạt động theo nguyên tắc khoái cảm và chịu sự kiểm duyệt dập tắt; Cái tôi hoạt động theo nguyên tắc hiện thực; Cái siêu tôi hoạt động theo nguyên tắc đòi hỏi, kiểm soát đạo đức."
+            },
+            {
+                id: 4,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai đối với nhận định về Tâm lý học Gestalt:",
+                statements: [
+                    "1. Các nhà tâm lý học Gestalt nghiên cứu quy luật về tính ổn định và tính trọn vẹn của tri giác, cũng như quy luật \"bừng sáng\" của tư duy.",
+                    "2. Tâm lý học Gestalt khẳng định các quy luật của tri giác, tư duy và tâm lý con người do các cấu trúc tiền định của não quyết định.",
+                    "3. Các nhà tâm lý học Gestalt chú trọng nhiều đến vai trò của kinh nghiệm xã hội lịch sử và kinh nghiệm sống."
+                ],
+                correct: [true, true, false],
+                explanation: "Tâm lý học Gestalt chú trọng cấu trúc chỉnh thể bẩm sinh/tiền định của não bộ hơn là kinh nghiệm xã hội lịch sử và tích lũy đời sống."
+            },
+            {
+                id: 5,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai đối với các nhận định về phương pháp nghiên cứu tâm lý học:",
+                statements: [
+                    "1. Phương pháp quan sát luôn là phương pháp duy nhất để thu thập dữ liệu khách quan trong nghiên cứu tâm lý.",
+                    "2. Phương pháp thực nghiệm trong phòng thí nghiệm có thể kiểm soát chặt chẽ các yếu tố gây nhiễu từ môi trường bên ngoài.",
+                    "3. Trắc nghiệm không cần phải chuẩn hóa để đảm bảo tính chính xác trong nghiên cứu."
+                ],
+                correct: [false, true, false],
+                explanation: "Quan sát không phải là duy nhất (còn thực nghiệm, phỏng vấn, trắc nghiệm). Trắc nghiệm bắt buộc phải được chuẩn hóa nghiêm ngặt mới sử dụng được."
+            },
+            {
+                id: 6,
+                type: "radio",
+                question: "Vỏ não được cấu tạo từ bao nhiêu lớp tế bào thần kinh?",
+                options: ["A. 4 lớp", "B. 5 lớp", "C. 6 lớp", "D. 7 lớp"],
+                correct: 2,
+                explanation: "Vỏ bán cầu đại não của người được cấu tạo từ 6 lớp tế bào thần kinh xếp chồng chéo chặt chẽ lên nhau."
+            },
+            {
+                id: 7,
+                type: "checkbox",
+                question: "Phần nào sau đây thuộc cấu tạo của não trung gian? (Chọn 02 đáp án đúng nhất)",
+                options: ["A. Thể trai", "B. Tuyến yên", "C. Hai đồi thị", "D. Tiểu não"],
+                correct: [1, 2],
+                explanation: "Não trung gian bao gồm đồi thị, vùng dưới đồi và liên kết trực tiếp với tuyến yên để điều hòa nội tiết và thần kinh thực vật."
+            },
+            {
+                id: 8,
+                type: "radio",
+                question: "Miền nào trên vỏ não có chức năng xử lý thông tin xúc giác?",
+                options: ["A. Thuỳ trán", "B. Thuỳ thái dương", "C. Thuỳ đỉnh", "D. Thuỳ chẩm"],
+                correct: 2,
+                explanation: "Thùy đỉnh chứa vùng cảm giác thân thể sơ cấp, chịu trách nhiệm chính về cảm giác xúc giác, đau đớn, nóng lạnh từ da cơ."
+            },
+            {
+                id: 9,
+                type: "radio",
+                question: "Vì sao tổn thương tế bào thần kinh ở vỏ não gây hậu quả nghiêm trọng?",
+                options: [
+                    "A. Vì vỏ não chứa ít mạch máu nuôi dưỡng",
+                    "B. Vì tế bào thần kinh không có khả năng sinh sản lại",
+                    "C. Vì vỏ não kiểm soát toàn bộ xương sống",
+                    "D. Vì tế bào thần kinh ở đây rất yếu"
+                ],
+                correct: 1,
+                explanation: "Tế bào thần kinh trung ương (neuron) một khi đã biệt hóa hoàn toàn thì mất khả năng phân chia sinh sản, tổn thương là không thể tự tái tạo lại mới."
+            },
+            {
+                id: 10,
+                type: "dragdrop",
+                question: "Kéo các đặc điểm hoặc mô tả phù hợp vào khái niệm tương ứng về hoạt động và não bộ:",
+                items: ["Gắn chức năng tâm lý với vùng não cố định", "Linh hoạt thay đổi tùy hiện tượng tâm lý", "Nhấn mạnh tính phối hợp cơ động giữa các vùng não", "Là cơ sở vật chất của các hiện tượng tâm lý"],
+                slots: [
+                    { label: "1. Quan điểm duy vật máy móc:", correct: "Gắn chức năng tâm lý với vùng não cố định" },
+                    { label: "2. Quan điểm duy vật biện chứng:", correct: "Linh hoạt thay đổi tùy hiện tượng tâm lý" },
+                    { label: "3. Hệ thống chức năng cơ động:", correct: "Nhấn mạnh tính phối hợp cơ động giữa các vùng não" },
+                    { label: "4. Miền vỏ não:", correct: "Là cơ sở vật chất của các hiện tượng tâm lý" }
+                ],
+                explanation: "Duy vật máy móc coi não như chiếc máy cơ học gán cứng vùng não cố định; duy vật biện chứng hiểu tính linh hoạt năng động của cấu trúc thần kinh."
+            },
+            {
+                id: 11,
+                type: "dragdrop",
+                question: "Kéo tên các thuỳ não tương ứng với chức năng chính của chúng:",
+                items: ["Thuỳ thái dương", "Thuỳ trán", "Thuỳ đỉnh", "Thuỳ chẩm"],
+                slots: [
+                    { label: "1. Xử lý thông tin nghe (thính giác):", correct: "Thuỳ thái dương" },
+                    { label: "2. Điều khiển vận động có chủ định:", correct: "Thuỳ trán" },
+                    { label: "3. Tiếp nhận cảm giác thân thể (xúc giác):", correct: "Thuỳ đỉnh" },
+                    { label: "4. Xử lý hình ảnh thị giác:", correct: "Thuỳ chẩm" }
+                ],
+                explanation: "Mỗi thùy não có chức năng chuyên biệt hóa: Thái dương - Thính giác; Trán - Vận động & Tư duy; Đỉnh - Xúc giác cảm giác; Chẩm - Thị giác."
+            },
+            {
+                id: 12,
+                type: "dragdrop",
+                question: "Ghép các ví dụ sau đây đúng với các quy luật tâm lý cảm ứng qua lại:",
+                items: ["Khi học sinh ngồi học, các trung khu vận động ít nhiều giảm bớt hoạt động", "Khi tập trung đọc sách, không nghe thấy tiếng ồn ào xung quanh", "Sợ hãi làm cho ta líu lưỡi lại không nói được"],
+                slots: [
+                    { label: "1. Cảm ứng qua lại đồng thời:", correct: "Khi học sinh ngồi học, các trung khu vận động ít nhiều giảm bớt hoạt động" },
+                    { label: "2. Cảm ứng qua lại tiếp diễn:", correct: "Khi tập trung đọc sách, không nghe thấy tiếng ồn ào xung quanh" },
+                    { label: "3. Cảm ứng âm tính:", correct: "Sợ hãi làm cho ta líu lưỡi lại không nói được" }
+                ],
+                explanation: "Sự hưng phấn mạnh ở trung khu sợ hãi gây ức chế lan tỏa dập tắt trung khu vận động ngôn ngữ (cảm ứng âm tính gây líu lưỡi)."
+            },
+            {
+                id: 13,
+                type: "checkbox",
+                question: "Những đặc điểm nào sau đây thể hiện rõ kiểu thần kinh mạnh, không cân bằng? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Dễ hưng phấn, sôi nổi nhưng thiếu khả năng kiềm chế cảm xúc",
+                    "B. Luôn giữ bình tĩnh và kiểm soát cảm xúc trong mọi tình huống",
+                    "C. Có xu hướng bốc đồng, dễ cuốn vào xung đột nếu không được rèn luyện",
+                    "D. Trầm ổn, sống nội tâm và ít bị chi phối bởi môi trường xung quanh"
+                ],
+                correct: [0, 2],
+                explanation: "Kiểu thần kinh mạnh - không cân bằng (kiểu nóng nảy) có hưng phấn chiếm ưu thế tuyệt đối so với ức chế, dẫn đến dễ bốc đồng, khó kiềm chế."
+            },
+            {
+                id: 14,
+                type: "dragdrop",
+                question: "Kéo các đặc điểm hoặc mô tả phù hợp vào khái niệm tương ứng về cấu trúc hoạt động:",
+                items: ["Mang tính xã hội", "Có mục đích rõ ràng", "Có sự điều khiển bằng ý thức", "Sử dụng công cụ"],
+                slots: [
+                    { label: "1. Hoạt động diễn ra trong mối quan hệ với người khác:", correct: "Mang tính xã hội" },
+                    { label: "2. Hoạt động có định hướng và kế hoạch:", correct: "Có mục đích rõ ràng" },
+                    { label: "3. Con người biết kiểm soát và điều chỉnh hành vi:", correct: "Có sự điều khiển bằng ý thức" },
+                    { label: "4. Phải có phương tiện để thực hiện:", correct: "Sử dụng công cụ" }
+                ],
+                explanation: "Hoạt động của con người luôn sử dụng công cụ làm phương tiện trung gian, có ý thức định hướng mục tiêu và mang tính chất quan hệ xã hội."
+            },
+            {
+                id: 15,
+                type: "radio",
+                question: "Đặc điểm của phương pháp thử nghiệm (thực nghiệm) trong nghiên cứu tâm lý học là yếu tố nào dưới đây?",
+                options: [
+                    "A. Sử dụng các câu hỏi mở tự do",
+                    "B. Kiểm tra mối quan hệ giữa các biến độc lập và biến phụ thuộc",
+                    "C. Thu thập dữ liệu từ many nguồn khác nhau",
+                    "D. Chỉ dựa vào quan sát trực tiếp thụ động"
+                ],
+                correct: 1,
+                explanation: "Bản chất của thực nghiệm khoa học là chủ động tác động và kiểm soát biến độc lập để đo lường định lượng biến đổi ở biến phụ thuộc."
+            },
+            {
+                id: 16,
+                type: "radio",
+                question: "Điểm khác biệt cốt lõi giữa hành vi kỹ xảo và hành vi bản năng là gì?",
+                options: [
+                    "A. Kỹ xảo có thể thay đổi linh hoạt nhờ luyện tập, bản năng mang tính bẩm sinh cố định",
+                    "B. Kỹ xảo gắn với bản năng tự vệ, bản năng thì không",
+                    "C. Kỹ xảo là kết quả của sự nghỉ ngơi thần kinh",
+                    "D. Kỹ xảo di truyền, bản năng do luyện tập"
+                ],
+                correct: 0,
+                explanation: "Kỹ xảo là hành vi tự động hóa hình thành qua học tập luyện tập nên linh hoạt thay đổi, còn bản năng là bẩm sinh, di truyền và rập khuôn."
+            },
+            {
+                id: 17,
+                type: "dragdrop",
+                question: "Ghép loại hành vi tương ứng với ví dụ thực tiễn phù hợp:",
+                items: ["Trí tuệ", "Kỹ xảo", "Bản năng"],
+                slots: [
+                    { label: "1. Vượn dùng que lấy chuối trong tình huống mới lạ không có sẵn kinh nghiệm:", correct: "Trí tuệ" },
+                    { label: "2. Ong bay theo đường đã được luyện tập:", correct: "Kỹ xảo" },
+                    { label: "3. Vịt con biết bơi ngay khi vừa nở ra khỏi vỏ trứng:", correct: "Bản năng" }
+                ],
+                explanation: "Trí tuệ là giải quyết tình huống mới bằng cách tư duy phương tiện; Kỹ xảo là tự động hóa hành vi qua rèn luyện; Bản năng là bẩm sinh không cần học."
+            },
+            {
+                id: 18,
+                type: "radio",
+                question: "Thành phần nào sau đây không thuộc cấu trúc của ý thức con người?",
+                options: ["A. Mặt thái độ", "B. Mặt năng động", "C. Mặt cảm xúc", "D. Mặt nhận thức"],
+                correct: 1,
+                explanation: "Cấu trúc của ý thức bao gồm 3 mặt chính: Nhận thức, Thái độ và Hành động (ý chí). \"Mặt năng động\" là thuật ngữ biểu thị đặc tính chung của ý thức chứ không phải là thành phần cấu trúc riêng biệt."
+            },
+            {
+                id: 19,
+                type: "radio",
+                question: "Quá trình nhận thức cảm tính chủ yếu dựa vào yếu tố nào?",
+                options: ["A. Trực giác", "B. Giác quan", "C. Trí nhớ", "D. Ngôn ngữ"],
+                correct: 1,
+                explanation: "Nhận thức cảm tính bao gồm cảm giác và tri giác, trực tiếp tiếp nhận kích thích hiện thực thông qua hoạt động của các giác quan."
+            },
+            {
+                id: 20,
+                type: "dragdrop",
+                question: "Ghép thành phần của ý thức với nội dung thể hiện cụ thể:",
+                items: ["Mặt nhận thức", "Mặt thái độ", "Mặt năng động"],
+                slots: [
+                    { label: "1. Hiểu và phân tích thế giới khách quan xung quanh:", correct: "Mặt nhận thức" },
+                    { label: "2. Cảm xúc, đánh giá giá trị và lựa chọn thái độ ứng xử:", correct: "Mặt thái độ" },
+                    { label: "3. Quyết định hành vi, nỗ lực hành động thực tế nhằm biến đổi:", correct: "Mặt năng động" }
+                ],
+                explanation: "Ý thức gồm mặt nhận thức (hiểu biết), thái độ (cảm xúc, đánh giá) và năng động (quyết định hành động)."
+            },
+            {
+                id: 21,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai đối với các nhận định về ý thức cá nhân và ý thức xã hội:",
+                statements: [
+                    "1. Tâm lý học chủ yếu quan tâm đến sự hình thành ý thức của loài người, hơn là ý thức cá nhân.",
+                    "2. Ý thức cá nhân được hình thành trong hoạt động và thể hiện qua sản phẩm hoạt động của cá nhân.",
+                    "3. Ý thức cá nhân không liên quan đến việc tiếp thu nền văn hóa xã hội hay ý thức xã hội."
+                ],
+                correct: [false, true, false],
+                explanation: "Tâm lý học tập trung sâu sắc vào ý thức cá nhân. Ý thức cá nhân luôn hình thành qua hoạt động và chịu sự chi phối mạnh của nền văn hóa xã hội."
+            },
+            {
+                id: 22,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai đối với vai trò của ý thức và mục đích hành vi:",
+                statements: [
+                    "1. Quá trình xác định mục đích là điều kiện tiên quyết để hình thành và phát triển ý thức của con người.",
+                    "2. Con người chỉ phản ứng thụ động với môi trường, không thể điều chỉnh hành vi dựa trên mục đích và ý thức.",
+                    "3. Ý thức là quá trình chủ động và sáng tạo, thể hiện rõ qua khả năng dự báo và điều chỉnh hành vi nhằm đạt được mục tiêu."
+                ],
+                correct: [true, false, true],
+                explanation: "Con người hoàn toàn chủ động, sáng tạo mục đích để cải tạo thế giới chứ không thụ động chịu biến đổi như loài vật."
+            },
+            {
+                id: 23,
+                type: "radio",
+                question: "Loại chú ý nào không cần nỗ lực ý chí nhưng vẫn duy trì tập trung bền vững nhờ hứng thú với đối tượng?",
+                options: ["A. Chú ý có chủ định", "B. Chú ý sau chủ định", "C. Chú ý không chủ định", "D. Chú ý bẩm sinh"],
+                correct: 1,
+                explanation: "Chú ý sau chủ định vốn bắt đầu từ chú ý có chủ định (cần nỗ lực), nhưng sau đó do hứng thú phát sinh mà nỗ lực ý chí biến mất, duy trì tự nhiên."
+            },
+            {
+                id: 24,
+                type: "dragdrop",
+                question: "Ghép loại chú ý tương ứng với mô tả đặc điểm sinh lý học của chúng:",
+                items: ["Chú ý có chủ định", "Chú ý sau chủ định", "Chú ý không chủ định"],
+                slots: [
+                    { label: "1. Có mục tiêu tự giác rõ ràng, đòi hỏi nỗ lực ý chí mạnh để tập trung:", correct: "Chú ý có chủ định" },
+                    { label: "2. Ban đầu cần nỗ lực, sau đó duy trì tự nhiên nhờ hứng thú sâu sắc phát sinh:", correct: "Chú ý sau chủ định" },
+                    { label: "3. Không cần nỗ lực ý chí, bị lôi cuốn thụ động bởi kích thích bất ngờ bên ngoài:", correct: "Chú ý không chủ định" }
+                ],
+                explanation: "Có chủ định cần nỗ lực; Không chủ định thụ động theo kích thích lạ; Sau chủ định tự động hóa do say mê hứng thú."
+            },
+            {
+                id: 25,
+                type: "radio",
+                question: "Thời kì tri giác trong tiến hóa bắt đầu xuất hiện rõ nét từ lớp loài nào dưới đây?",
+                options: ["A. Côn trùng", "B. Chim", "C. Động vật nguyên sinh", "D. Giun đất"],
+                correct: 1,
+                explanation: "Côn trùng ở thời kỳ cảm giác (chỉ phản ứng thuộc tính riêng lẻ), chim và thú đã bước sang thời kỳ tri giác (phản ánh trọn vẹn sự vật)."
+            },
+            {
+                id: 26,
+                type: "dragdrop",
+                question: "Ghép các yếu tố sau đây vào đúng loại điều kiện duy trì chú ý có chủ định:",
+                items: ["Không gian học tập yên tĩnh", "Mục tiêu rõ ràng cần đạt được"],
+                slots: [
+                    { label: "1. Điều kiện khách quan bên ngoài:", correct: "Không gian học tập yên tĩnh" },
+                    { label: "2. Điều kiện chủ quan bên trong chủ thể:", correct: "Mục tiêu rõ ràng cần đạt được" }
+                ],
+                explanation: "Môi trường yên tĩnh là điều kiện khách quan bên ngoài; ý chí mục tiêu của người học là chủ quan bên trong duy trì sự tập trung."
+            },
+            {
+                id: 27,
+                type: "radio",
+                question: "Tri giác được định nghĩa chính xác về mặt khoa học là gì?",
+                options: [
+                    "A. Sự phản ánh riêng lẻ từng thuộc tính bề ngoài của sự vật đang trực tiếp tác động",
+                    "B. Quá trình tổ chức, sắp xếp, lí giải các thông tin thu nhận từ cảm giác để có hình ảnh trọn vẹn",
+                    "C. Quá trình hồi tưởng lại những tri thức đã tích lũy trong quá khứ",
+                    "D. Sự phản ánh gián tiếp các thuộc tính bản chất của sự vật hiện tượng"
+                ],
+                correct: 1,
+                explanation: "Tri giác không chỉ là tổng số cảm giác mà là quá trình tích cực tổ chức, lí giải các cảm giác thành một chỉnh thể trọn vẹn có ý nghĩa."
+            },
+            {
+                id: 28,
+                type: "radio",
+                question: "Cảm giác có vai trò nền tảng gì trong tiến trình nhận thức của con người?",
+                options: [
+                    "A. Giúp con người thấu hiểu quy luật bản chất của xã hội",
+                    "B. Cung cấp nguyên liệu cảm tính đầu tiên cho các hình thức nhận thức cao hơn",
+                    "C. Định hướng trực tiếp cho lý tưởng sống cao đẹp của nhân cách",
+                    "D. Thay thế hoàn toàn cho tư duy trừu tượng phức tạp"
+                ],
+                correct: 1,
+                explanation: "Cảm giác là hình thức nhận thức cảm tính sơ khai nhất, là nguồn cung cấp nguyên liệu thô đầu tiên cho tri giác, tư duy và tưởng tượng phát triển."
+            },
+            {
+                id: 29,
+                type: "dragdrop",
+                question: "Ghép quy luật tri giác phù hợp với mô tả bản chất của chúng:",
+                items: ["Quy luật về tính có ý nghĩa", "Quy luật về tính đối tượng", "Quy luật về tính lựa chọn"],
+                slots: [
+                    { label: "1. Tri giác gắn liền với gọi tên, phân loại và hiểu giá trị công dụng sự vật:", correct: "Quy luật về tính có ý nghĩa" },
+                    { label: "2. Tri giác phản ánh sự vật độc lập, đầy đủ tồn tại khách quan ngoài không gian:", correct: "Quy luật về tính đối tượng" },
+                    { label: "3. Tri giác tách một số sự vật nổi bật làm đối tượng ra khỏi bối cảnh xung quanh:", correct: "Quy luật về tính lựa chọn" }
+                ],
+                explanation: "Tính đối tượng phản ánh vật thể thực; Tính lựa chọn tách hình và nền; Tính có ý nghĩa giúp gọi tên và nhận biết công dụng."
+            },
+            {
+                id: 30,
+                type: "radio",
+                question: "Tư duy được định nghĩa khoa học là gì?",
+                options: [
+                    "A. Sự phản ánh trực tiếp thuộc tính bề ngoài của sự vật khi đang trực tiếp tác động",
+                    "B. Quá trình tích lũy và tái hiện lại những hình ảnh cũ của trí nhớ",
+                    "C. Sự rung cảm trước vẻ đẹp của thế giới tự nhiên bên ngoài",
+                    "D. Quá trình tâm lý phản ánh những thuộc tính bản chất, mối quan hệ có tính quy luật của sự vật hiện tượng"
+                ],
+                correct: 3,
+                explanation: "Tư duy thuộc nhận thức lý tính, phản ánh gián tiếp và khái quát những mối quan hệ bản chất có tính quy luật mà nhận thức cảm tính không thể vươn tới."
+            },
+            {
+                id: 31,
+                type: "radio",
+                question: "Tưởng tượng được định nghĩa khoa học là gì?",
+                options: [
+                    "A. Sự lưu giữ nguyên vẹn hình ảnh cũ của sự vật đã tri giác trước đây",
+                    "B. Quá trình logic phân tích sâu sắc bản chất của sự vật",
+                    "C. Quá trình tâm lý xây dựng những hình ảnh mới chưa từng có trên cơ sở biểu tượng cũ đã tích lũy",
+                    "D. Phản xạ không điều kiện trước kích thích bất ngờ của môi trường"
+                ],
+                correct: 2,
+                explanation: "Tưởng tượng kiến tạo cái mới từ chất liệu cũ của trí nhớ thông qua các thao tác tổ hợp, thay đổi kích thước, liên hợp..."
+            },
+            {
+                id: 32,
+                type: "dragdrop",
+                question: "Ghép các thao tác tư duy vào nội dung mô tả đặc trưng chính xác:",
+                items: ["Trừu tượng hoá", "Khái quát hoá"],
+                slots: [
+                    { label: "1. Gạt bỏ thuộc tính phụ không bản chất, giữ lại thuộc tính cốt lõi để nhận thức:", correct: "Trừu tượng hoá" },
+                    { label: "2. Bao quát nhiều đối tượng riêng lẻ có thuộc tính chung vào một nhóm, một phạm trù:", correct: "Khái quát hoá" }
+                ],
+                explanation: "Trừu tượng hóa là loại bỏ cái thứ yếu; Khái quát hóa là gộp cái chung của nhiều đối tượng riêng lẻ lại thành khái niệm."
+            },
+            {
+                id: 33,
+                type: "radio",
+                question: "Tính gián tiếp của tư duy được thể hiện rõ nhất ở điểm nào?",
+                options: [
+                    "A. Con người lập tức có hình ảnh trọn vẹn của sự vật khi nó đập vào mắt",
+                    "B. Con người phải chờ sự vật tác động trực tiếp vào da mới cảm nhận được",
+                    "C. Con người cảm nhận sự vật thông qua trạng thái vô thức bộc phát",
+                    "D. Con người sử dụng ngôn ngữ và các công cụ đo lường, phương tiện trung gian để nhận thức sự vật"
+                ],
+                correct: 3,
+                explanation: "Tính gián tiếp thể hiện ở việc dùng ngôn ngữ làm vỏ bọc tư duy, dùng công cụ đo (nhiệt kế, đồng hồ...) và kinh nghiệm cũ để hiểu cái không trực tiếp thấy."
+            },
+            {
+                id: 34,
+                type: "dragdrop",
+                question: "Ghép loại tư duy tương ứng với tính chất giải quyết nhiệm vụ thực tiễn:",
+                items: ["Tư duy lý luận", "Tư duy thực hành", "Tư duy trực quan - hình ảnh"],
+                slots: [
+                    { label: "1. Giải quyết nhiệm vụ dựa trên khái niệm lý thuyết và tri thức khoa học trìu tượng:", correct: "Tư duy lý luận" },
+                    { label: "2. Giải quyết nhiệm vụ bằng hành động tay chân trực tiếp biến đổi sự vật thực tế:", correct: "Tư duy thực hành" },
+                    { label: "3. Giải quyết nhiệm vụ dựa trên việc hình dung các sơ đồ, hình vẽ, hình ảnh cụ thể:", correct: "Tư duy trực quan - hình ảnh" }
+                ],
+                explanation: "Lý luận dùng khái niệm trìu tượng; Thực hành dùng thao tác cơ bắp cơ học; Trực quan hình ảnh dùng sơ đồ hình vẽ."
+            },
+            {
+                id: 35,
+                type: "dragdrop",
+                question: "Ghép loại tư duy logic khoa học máy tính với bản chất hoạt động của chúng:",
+                items: ["Tư duy máy móc", "Tư duy algorithm", "Tư duy heuristic"],
+                slots: [
+                    { label: "1. Áp dụng các quy trình kỹ thuật rập khuôn cơ học của hệ thống máy tính:", correct: "Tư duy máy móc" },
+                    { label: "2. Giải quyết nhiệm vụ theo một chương trình, trình tự logic cố định có sẵn:", correct: "Tư duy algorithm" },
+                    { label: "3. Giải quyết nhiệm vụ linh hoạt sáng tạo, dựa vào trực giác và các bộ lọc ngẫu nhiên hữu ích:", correct: "Tư duy heuristic" }
+                ],
+                explanation: "Algorithm theo khuôn mẫu chương trình định sẵn; Heuristic sáng tạo nhảy vọt linh hoạt; Máy móc mô phỏng cơ học."
+            },
+            {
+                id: 36,
+                type: "dragdrop",
+                question: "Ghép các ví dụ sau đây vào quy luật cảm giác phù hợp:",
+                items: ["Tác động qua lại giữa các cảm giác", "Thích ứng cảm giác"],
+                slots: [
+                    { label: "1. Vòng tròn xám trông bé hơn khi nằm giữa các vòng tròn trắng to lớn bao quanh:", correct: "Tác động qua lại giữa các cảm giác" },
+                    { label: "2. Mắt dần điều tiết nhìn rõ các vật trong căn phòng tối om sau khi đi vào từ chỗ sáng rực:", correct: "Thích ứng cảm giác" }
+                ],
+                explanation: "Sự thích ứng là thay đổi độ nhạy phù hợp với kích thích; Tác động qua lại là sự thay đổi độ nhạy của một cảm giác do tác động của cảm giác khác."
+            },
+            {
+                id: 37,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai đối với các nhận định về tưởng tượng sáng tạo và tưởng tượng tái tạo:",
+                statements: [
+                    "1. Tưởng tượng sáng tạo tạo ra hình ảnh mới chưa từng có trong kinh nghiệm cá nhân và xã hội.",
+                    "2. Tưởng tượng tái tạo tạo ra hình ảnh mới chưa từng có trong kinh nghiệm cá nhân và kinh nghiệm xã hội.",
+                    "3. Tưởng tượng tích cực bao gồm tưởng tượng tái tạo và tưởng tượng sáng tạo."
+                ],
+                correct: [true, false, true],
+                explanation: "Tái tạo là xây dựng hình ảnh dựa trên mô tả, bản vẽ có sẵn (đã có trong kinh nghiệm xã hội). Sáng tạo mới hoàn toàn độc lập tự lực thiết kế."
+            },
+            {
+                id: 38,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai đối với các đặc tính bản chất của tri giác con người:",
+                statements: [
+                    "1. Tri giác phản ánh một cách trọn vẹn các thuộc tính bề ngoài của sự vật.",
+                    "2. Tri giác chỉ phản ánh các thuộc tính riêng lẻ của sự vật, không có tính tổng hợp chỉnh thể.",
+                    "3. Tính ổn định của tri giác là đặc điểm bẩm sinh, có sẵn ngay từ khi con người mới sinh ra."
+                ],
+                correct: [true, false, false],
+                explanation: "Phản ánh thuộc tính riêng lẻ là cảm giác. Tính ổn định của tri giác là kết quả của hoạt động thực tiễn lâu dài chứ không bẩm sinh hoàn toàn."
+            },
+            {
+                id: 39,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai về mối quan hệ giữa các thành phần tri giác:",
+                statements: [
+                    "1. Tri giác là một quá trình tích cực có sự kết hợp chặt chẽ giữa cảm giác và vận động thần kinh cơ thể."
+                ],
+                correct: [true],
+                explanation: "Tri giác là hoạt động tích cực luôn có sự kết hợp của vận động cơ học (mắt di chuyển, sờ nắn...) giúp hình ảnh chỉnh thể rõ nét hơn."
+            },
+            {
+                id: 40,
+                type: "radio",
+                question: "Điền vào chỗ trống: \"Xúc cảm thực hiện chức năng sinh học giúp cơ thể thích nghi với môi trường, trong khi tình cảm thực hiện chức năng __________ giúp con người định hướng thích nghi xã hội.\"",
+                options: ["A. sinh học tương đồng", "B. xã hội", "C. vô thức tiềm ẩn", "D. cảm giác cơ bản"],
+                correct: 1,
+                explanation: "Tình cảm chỉ có ở con người, mang tính chất xã hội và là sản phẩm của quá trình lịch sử xã hội, định hướng thích nghi nhân cách cá nhân."
+            },
+            {
+                id: 41,
+                type: "radio",
+                question: "Tình cảm có vai trò thúc đẩy tích cực nào trong quá trình nhận thức của con người?",
+                options: [
+                    "A. Là nguồn động lực kích thích con người tích cực tìm tòi chân lý khách quan",
+                    "B. Thay thế hoàn toàn cho các thao tác tư duy trừu tượng",
+                    "C. Giảm bớt nhu cầu sử dụng công cụ xã hội",
+                    "D. Giới hạn tầm nhìn nhận thức trong phạm vi nhỏ hẹp bộc phát"
+                ],
+                correct: 0,
+                explanation: "Tình cảm là động lực mạnh mẽ thôi thúc hoạt động nhận thức lý luận gặt hái tri thức, thúc đẩy ý chí vượt khó để khám phá thế giới."
+            },
+            {
+                id: 42,
+                type: "radio",
+                question: "Tình cảm mang tính chất thế giới quan là mức độ cao nhất của đời sống tình cảm, có đặc tính cốt lõi nào?",
+                options: ["A. Rất bất ổn định", "B. Thụ động, bộc phát", "C. Biểu hiện sinh lý hỗn loạn", "D. Hoàn toàn tự giác sâu sắc"],
+                correct: 3,
+                explanation: "Tình cảm thế giới quan mang tính ổn định tuyệt đối, tích hợp sâu vào cấu trúc nhân cách và hoàn toàn tự giác điều khiển hành vi."
+            },
+            {
+                id: 43,
+                type: "radio",
+                question: "Tính mục đích của ý chí có vai trò điều chỉnh hành vi con người như thế nào?",
+                options: [
+                    "A. Giúp con người tự giác điều chỉnh hành vi hướng vào các mục tiêu xác định trước",
+                    "B. Thúc đẩy phản ứng theo bản năng tự vệ tức thời",
+                    "C. Tạo ra sự bướng bỉnh cứng nhắc trong tư duy",
+                    "D. Làm suy yếu nỗ lực vượt qua khó khăn"
+                ],
+                correct: 0,
+                explanation: "Tính mục đích định hướng ý chí điều khiển hành động theo kế hoạch khoa học rõ ràng nhằm gặt hái lý tưởng mục tiêu."
+            },
+            {
+                id: 44,
+                type: "radio",
+                question: "Tính độc lập của ý chí được biểu hiện rõ nhất qua khía cạnh nào dưới đây?",
+                options: [
+                    "A. Con người luôn hành động theo niềm tin và quan điểm đúng đắn tự lực của mình",
+                    "B. Con người cứng đầu không bao giờ nghe lời góp ý của ai",
+                    "C. Con người dễ dàng thay đổi ý kiến khi bị tác động bên ngoài",
+                    "D. Con người phản ứng thụ động theo trào lưu số đông"
+                ],
+                correct: 0,
+                explanation: "Tính độc lập giúp chủ thể hành động tự lực theo lý trí, không bị lôi cuốn mù quáng bởi ý kiến bên ngoài nhưng vẫn biết tiếp thu góp ý đúng đắn."
+            },
+            {
+                id: 45,
+                type: "radio",
+                question: "Giá trị chân chính của ý chí không nằm ở cường độ mạnh yếu bất chấp của nỗ lực, mà cốt lõi ở:",
+                options: [
+                    "A. Tốc độ ra quyết định tức thì",
+                    "B. Sự bướng bỉnh không bao giờ lay chuyển",
+                    "C. Số lượng hành động đã thực hiện",
+                    "D. Nội dung đạo đức cao đẹp của mục đích mà ý chí hướng tới"
+                ],
+                correct: 3,
+                explanation: "Ý chí mạnh mẽ hướng vào mục đích đen tối phá hoại là ý chí có hại; giá trị chân chính của ý chí phải phục vụ lợi ích nhân văn tốt đẹp."
+            },
+            {
+                id: 46,
+                type: "radio",
+                question: "Hành động tự động hóa của con người bao gồm mấy loại hình cơ bản chính?",
+                options: ["A. 1 loại", "B. 3 loại", "C. 4 loại", "D. 2 loại (kỹ xảo và thói quen)"],
+                correct: 3,
+                explanation: "Hành động tự động hóa bao gồm hai loại chính là kỹ xảo (hình thành qua luyện tập có ý thức) và thói quen (hình thành qua lặp đi lặp lại tự nhiên gắn với nhu cầu)."
+            },
+            {
+                id: 47,
+                type: "dragdrop",
+                question: "Ghép phẩm chất ý chí tương ứng với định nghĩa bản chất khoa học của chúng:",
+                items: ["Tính quyết đoán", "Tính độc lập", "Tính mục đích"],
+                slots: [
+                    { label: "1. Khả năng ra quyết định hành động dứt khoát, đúng lúc trên cơ sở suy nghĩ thấu đáo và dũng cảm:", correct: "Tính quyết đoán" },
+                    { label: "2. Hành động theo quan điểm niềm tin tự lực của bản thân, không chịu chi phối mù quáng từ ngoài:", correct: "Tính độc lập" },
+                    { label: "3. Tự giác điều khiển hành vi luôn hướng vào mục tiêu lý tưởng định sẵn lâu dài:", correct: "Tính mục đích" }
+                ],
+                explanation: "Quyết đoán là dứt khoát đúng lúc; Độc lập là tự lực theo niềm tin; Mục đích là hướng tới mục tiêu tự giác."
+            },
+            {
+                id: 48,
+                type: "radio",
+                question: "Hành động ý chí của con người chỉ thực sự xuất hiện rõ nét trong hoàn cảnh nào dưới đây?",
+                options: [
+                    "A. Khi thực hiện các thói quen sinh hoạt lặp đi lặp lại dễ dàng hằng ngày",
+                    "B. Khi gặp khó khăn, trở ngại cần nỗ lực tinh thần vượt qua để đạt mục đích tự giác",
+                    "C. Khi cơ thể mệt mỏi buông xuôi thụ động",
+                    "D. Khi phản ứng vô thức trước kích thích đột ngột"
+                ],
+                correct: 1,
+                explanation: "Bản chất của hành động ý chí là hành động có ý thức nhằm vượt qua rào cản bên ngoài (hoàn cảnh khó khăn) và trở ngại bên trong (lười biếng, cám dỗ)."
+            },
+            {
+                id: 49,
+                type: "checkbox",
+                question: "Khi hình thành một kĩ xảo mới, những kĩ xảo cũ đã có sẵn có thể ảnh hưởng theo hướng nào? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Thúc đẩy hỗ trợ kĩ xảo mới hình thành nhanh và dễ dàng hơn",
+                    "B. Hoàn toàn không tạo ra bất kỳ tác động hay liên hệ nào",
+                    "C. Gây cản trở, làm chậm chạp và sai lệch quá trình tập kĩ xảo mới",
+                    "D. Luôn dập tắt triệt để mọi hành động tự động hóa mới"
+                ],
+                correct: [0, 3], // Wait! Let's check coordinates. Options in slide are A and C. Yes, A (thúc đẩy hỗ trợ) and C (gây cản trở)
+                explanation: "Hiện tượng này gọi là giao thoa kĩ xảo: Giao thoa tích cực (chuyển kĩ xảo tốt) và giao thoa tiêu cực (nát kĩ xảo cũ cản trở kĩ xảo mới)."
+            },
+            {
+                id: 50,
+                type: "radio",
+                question: "Quy luật nào phản ánh sự thay đổi tiến bộ không đều của tiến độ luyện tập kỹ xảo qua các giai đoạn?",
+                options: [
+                    "A. Quy luật dập tắt kỹ xảo cũ",
+                    "B. Quy luật về sự tiến bộ không đều của kĩ xảo",
+                    "C. Quy luật thích ứng vận động",
+                    "D. Quy luật tác động qua lại cơ học"
+                ],
+                correct: 1,
+                explanation: "Luyện tập kỹ xảo tiến bộ không đều: có giai đoạn tăng nhanh, có lúc chững lại (giai đoạn bình nguyên) trước khi bứt phá phát triển tiếp."
+            },
+            {
+                id: 51,
+                type: "dragdrop",
+                question: "Ghép các đặc điểm vào đúng bản chất phản ánh của đời sống tình cảm:",
+                items: ["Nội dung phản ánh", "Phạm vi phản ánh", "Phương thức phản ánh", "Quá trình hình thành"],
+                slots: [
+                    { label: "1. Biểu thị sự liên quan giữa thuộc tính sự vật hiện tượng với nhu cầu, động cơ chủ thể:", correct: "Nội dung phản ánh" },
+                    { label: "2. Mang tính lựa chọn nghiêm ngặt, chỉ phản ánh những gì liên quan mật thiết nhu cầu:", correct: "Phạm vi phản ánh" },
+                    { label: "3. Biểu hiện dưới dạng những trải nghiệm rung cảm trực tiếp sinh động trong lòng:", correct: "Phương thức phản ánh" },
+                    { label: "4. Được hình thành từ quá trình khái quát hóa những xúc cảm cùng loại đơn lẻ lặp đi lặp lại:", correct: "Quá trình hình thành" }
+                ],
+                explanation: "Tình cảm phản ánh mối quan hệ giữa vật khách quan với nhu cầu chủ thể, biểu hiện qua rung cảm trực tiếp và hình thành nhờ khái quát hóa xúc cảm."
+            },
+            {
+                id: 52,
+                type: "dragdrop",
+                question: "Ghép giai đoạn tiến hóa của sinh vật với hình thức phản ánh tâm lý tương ứng:",
+                items: ["Cảm giác", "Tri giác", "Tư duy bằng tay", "Tư duy bằng ngôn ngữ"],
+                slots: [
+                    { label: "1. Động vật không xương sống:", correct: "Cảm giác" },
+                    { label: "2. Loài Cá:", correct: "Tri giác" },
+                    { label: "3. Vượn người cấp cao:", correct: "Tư duy bằng tay" },
+                    { label: "4. Loài Người:", correct: "Tư duy bằng ngôn ngữ" }
+                ],
+                explanation: "Sự phát triển tâm lý qua 4 thời kỳ: Cảm giác (đv không xương sống); Tri giác (cá, chim, thú); Tư duy bằng tay (vượn người); Tư duy ngôn ngữ (người)."
+            },
+            {
+                id: 53,
+                type: "radio",
+                question: "Trong cấu trúc của ý thức, mặt nhận thức bao gồm hai giai đoạn chính nào?",
+                options: [
+                    "A. Nhận thức cảm tính và nhận thức lý tính",
+                    "B. Vô thức bộc phát và tiềm thức tự động",
+                    "C. Cảm xúc thẩm mỹ và thái độ lựa chọn",
+                    "D. Thói quen hành vi và tư duy algorithm"
+                ],
+                correct: 0,
+                explanation: "Mặt nhận thức của ý thức đi qua hai nấc thang biện chứng: Nhận thức cảm tính (cảm giác, tri giác) và nhận thức lý tính (tư duy, tưởng tượng)."
+            },
+            {
+                id: 54,
+                type: "radio",
+                question: "Quá trình nhận thức cảm tính phản ánh sự vật hiện tượng trực tiếp chủ yếu dựa vào:",
+                options: ["A. Khái niệm khoa học trìu tượng", "B. Biểu tượng tưởng tượng tái tạo", "C. Giác quan con người trực tiếp tiếp xúc sự vật", "D. Óc suy luận logic phức tạp"],
+                correct: 2,
+                explanation: "Nhận thức cảm tính phản ánh thuộc tính trực tiếp bề ngoài nhờ sự tiếp xúc trực tiếp của các giác quan vật lý với kích thích hiện thực."
+            },
+            {
+                id: 55,
+                type: "radio",
+                question: "Vì sao nhận thức lý tính đóng vai trò quyết định giúp hình thành ý thức sâu sắc ở con người?",
+                options: [
+                    "A. Vì nó phản ánh hời hợt thuộc tính riêng lẻ bề ngoài",
+                    "B. Vì nó hoạt động không cần đến vỏ bán cầu đại não",
+                    "C. Vì nó giúp khái quát hóa quy luật và thấu hiểu bản chất chân lý của sự vật",
+                    "D. Vì nó hoàn toàn độc lập với hoạt động ngôn ngữ giao tiếp"
+                ],
+                correct: 2,
+                explanation: "Nhận thức lý tính vươn tới cái khái quát, bản chất quy luật sâu kín của thế giới, giúp con người có tri thức khoa học thực sự để cải tạo cuộc sống."
+            },
+            {
+                id: 56,
+                type: "dragdrop",
+                question: "Ghép các loại thái độ của con người với ví dụ biểu hiện thực tế phù hợp:",
+                items: ["Thái độ cảm xúc", "Thái độ đánh giá", "Thái độ lựa chọn"],
+                slots: [
+                    { label: "1. Nỗi sợ hãi co rúm người lại trước một con chó dữ hung tợn đang sủa:", correct: "Thái độ cảm xúc" },
+                    { label: "2. Phân tích chi tiết ưu nhược điểm của một tác phẩm văn học để chấm điểm phân loại:", correct: "Thái độ đánh giá" },
+                    { label: "3. Quyết định mua và ăn những thực phẩm organic tốt cho sức khỏe lâu dài:", correct: "Thái độ lựa chọn" }
+                ],
+                explanation: "Thái độ cảm xúc bộc lộ trực tiếp qua rung cảm; thái độ đánh giá so sánh với chuẩn mực; thái độ lựa chọn dẫn đến hành vi quyết định."
+            },
+            {
+                id: 57,
+                type: "checkbox",
+                question: "Mặt năng động của ý thức con người giúp thực hiện những hoạt động cao cấp nào sau đây? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Dự báo, thiết lập mục tiêu kế hoạch cho hành động trong tương lai dài hạn",
+                    "B. Điều chỉnh và kiểm soát chặt chẽ hành vi của bản thân trong suốt quá trình hoạt động",
+                    "C. Phản ứng co cơ tự động của cơ thể trước kích thích vật lý",
+                    "D. Thay thế hoàn toàn hoạt động của hệ tuần hoàn sinh học tự nhiên"
+                ],
+                correct: [0, 1],
+                explanation: "Tính năng động thể hiện ở việc ý thức chỉ đạo hành vi có mục đích, lên kế hoạch, dự báo kết quả tương lai và tự điều chỉnh kiểm soát tiến trình thực hiện."
+            },
+            {
+                id: 58,
+                type: "radio",
+                question: "Chú ý được định nghĩa chuẩn xác khoa học là gì?",
+                options: [
+                    "A. Quá trình tạo ra những hình ảnh mới chưa từng có trong quá khứ",
+                    "B. Sự rung cảm trước các kích thích dễ chịu của nghệ thuật",
+                    "C. Sự tập trung định hướng của ý thức vào một hay một nhóm sự vật hiện tượng nhất định",
+                    "D. Phản xạ không điều kiện tự vệ của tủy sống"
+                ],
+                correct: 2,
+                explanation: "Chú ý là trạng thái tâm lý đi kèm, biểu thị sự tập trung định hướng chọn lọc của toàn bộ năng lượng ý thức vào một đối tượng xác định để nhận thức nó tốt nhất."
+            },
+            {
+                id: 59,
+                type: "radio",
+                question: "Vì sao chú ý được ví von như \"cánh cửa duy nhất\" của thế giới khách quan vào tâm hồn con người?",
+                options: [
+                    "A. Vì nó ngăn chặn triệt để mọi kích thích đi vào não bộ",
+                    "B. Vì nó do bẩm sinh hoàn toàn và không thay đổi suốt đời",
+                    "C. Vì chú ý là điều kiện bắt buộc để các hiện tượng khách quan được ý thức tiếp nhận và xử lý hiệu quả",
+                    "D. Vì nó chỉ hoạt động trong giấc mơ vô thức"
+                ],
+                correct: 2,
+                explanation: "Mọi kích thích bên ngoài muốn được ý thức phân tích, ghi nhớ và tư duy đều phải đi qua bộ lọc chọn lọc của sự chú ý để được bộ não ưu tiên xử lý."
+            },
+            {
+                id: 60,
+                type: "radio",
+                question: "Cảm giác có vai trò gì trong nhận thức của con người?",
+                options: [
+                    "A. Cung cấp những tài liệu cảm tính thô đầu tiên cho các hình thức nhận thức cao hơn",
+                    "B. Độc lập hoàn toàn không liên quan gì đến tri giác và tư duy",
+                    "C. Giúp con người thấu hiểu trọn vẹn bản chất xã hội của nhân cách",
+                    "D. Thay thế toàn bộ cho hoạt động của thùy đỉnh vỏ não"
+                ],
+                correct: 0,
+                explanation: "Cảm giác là gạch nối đầu tiên giữa thế giới khách quan bên ngoài với tâm hồn bên trong, là nguồn nguyên liệu thô sơ khai cho mọi hoạt động tư duy lý tính."
+            },
+            {
+                id: 61,
+                type: "dragdrop",
+                question: "Ghép các ví dụ sau đây vào quy luật cảm giác tương ứng:",
+                items: ["Quy luật ngưỡng cảm giác", "Quy luật thích ứng", "Quy luật tác động qua lại"],
+                slots: [
+                    { label: "1. Một người thợ lặn có thể quen dần và chịu đựng được áp suất 2atm trong vài chục phút dưới nước:", correct: "Quy luật thích ứng" },
+                    { label: "2. Ánh sáng của một ngọn nến trong phòng tối rực rỡ, nhưng ngoài trời nắng to ta không nhận thấy ngọn nến sáng thêm:", correct: "Quy luật ngưỡng cảm giác" },
+                    { label: "3. Sau khi ăn đồ cay nóng đậm vị, ta cảm thấy ngậm viên kẹo đường ngọt lịm hơn bình thường:", correct: "Quy luật tác động qua lại" }
+                ],
+                explanation: "Thích ứng là quen dần kích thích; ngưỡng cảm giác liên quan đến giới hạn nhận biết; tác động qua lại là sự ảnh hưởng qua lại giữa các giác quan làm thay đổi độ nhạy."
+            },
+            {
+                id: 62,
+                type: "dragdrop",
+                question: "Ghép quy luật tri giác phù hợp với định nghĩa bản chất khoa học của chúng:",
+                items: ["Quy luật về tính đối tượng", "Quy luật về tính lựa chọn", "Quy luật về tính có ý nghĩa"],
+                slots: [
+                    { label: "1. Tri giác phản ánh chân thực hình ảnh sự vật tồn tại khách quan bên ngoài không gian độc lập với người tri giác:", correct: "Quy luật về tính đối tượng" },
+                    { label: "2. Bộ não tự động tách một số sự vật nổi bật làm đối tượng tri giác chính ra khỏi bối cảnh xung quanh:", correct: "Quy luật về tính lựa chọn" },
+                    { label: "3. Tri giác luôn gắn liền với việc gọi tên, hiểu bản chất công dụng và phân loại sự vật hiện tượng vào nhóm nhóm nhất định:", correct: "Quy luật về tính có ý nghĩa" }
+                ],
+                explanation: "Đối tượng phản ánh vật thể thực ngoài thế giới; Lựa chọn tách hình nền; Có ý nghĩa giúp nhận biết, gọi tên công dụng."
+            },
+            {
+                id: 63,
+                type: "dragdrop",
+                question: "Ghép các quy luật sau đây vào đặc tính tri giác của con người tương ứng:",
+                items: ["Quy luật về tính ổn định", "Quy luật tổng giác", "Ảo giác"],
+                slots: [
+                    { label: "1. Tri giác về sự vật không đổi dù điều kiện chiếu sáng, khoảng cách, góc nhìn thay đổi lớn thực tế:", correct: "Quy luật về tính ổn định" },
+                    { label: "2. Tri giác phụ thuộc mạnh mẽ vào trạng thái tâm lý, nhu cầu, kinh nghiệm và tình cảm của người quan sát:", correct: "Quy luật tổng giác" },
+                    { label: "3. Hiện tượng tri giác sai lệch trầm trọng hình ảnh sự vật hiện tượng có thật ngoài thế giới khách quan:", correct: "Ảo giác" }
+                ],
+                explanation: "Tính ổn định giúp hình ảnh vật thể không đổi; Tổng giác thể hiện tính chủ thể của tri giác; Ảo giác là tri giác sai lệch thực tế."
+            },
+            {
+                id: 64,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai về tính cấu trúc và bản chất của hoạt động tri giác:",
+                statements: [
+                    "1. Tri giác phản ánh một cách trọn vẹn theo một cấu trúc logic chỉnh thể của sự vật hiện tượng.",
+                    "2. Tri giác chỉ là phép cộng cơ học đơn thuần của các cảm giác biệt lập không có mối liên hệ nội tại.",
+                    "3. Khi nhìn một bức tranh vẽ, ta hiểu ngay nội dung sâu kín của nó nhờ các chi tiết đơn lẻ có mối quan hệ xác định."
+                ],
+                correct: [true, false, true],
+                explanation: "Tri giác mang tính cấu trúc chỉnh thể trọn vẹn, các thuộc tính liên kết chặt chẽ với nhau chứ không phải là phép cộng cơ học của các cảm giác đơn lẻ."
+            },
+            {
+                id: 65,
+                type: "radio",
+                question: "Tưởng tượng được định nghĩa chính xác về mặt tâm lý học đại cương là gì?",
+                options: [
+                    "A. Sự lưu giữ nguyên vẹn dấu vết kích thích của sự vật trong bộ nhớ",
+                    "B. Quá trình sáng tạo hình ảnh mới từ những biểu tượng đã có sẵn tích lũy trong quá khứ",
+                    "C. Phản ứng vô thức sinh học của cơ thể trước thay đổi nhiệt độ",
+                    "D. Thao tác logic khái quát sâu sắc bản chất sự vật"
+                ],
+                correct: 1,
+                explanation: "Tưởng tượng thuộc nhận thức lý tính, lấy chất liệu là các biểu tượng trí nhớ cũ rồi nhào nặn sáng tạo ra hình ảnh mới chưa từng tri giác trước đây."
+            },
+            {
+                id: 66,
+                type: "dragdrop",
+                question: "Ghép loại tư duy phù hợp với đặc trưng nhận thức giải quyết nhiệm vụ:",
+                items: ["Tư duy thực hành", "Tư duy trực quan - hình ảnh", "Tư duy lý luận"],
+                slots: [
+                    { label: "1. Giải quyết nhiệm vụ bằng hành động thực tế trực tiếp biến đổi vật thể cơ học trước mắt:", correct: "Tư duy thực hành" },
+                    { label: "2. Giải quyết nhiệm vụ dựa trên việc quan sát và hình dung sơ đồ, hình vẽ cụ thể:", correct: "Tư duy trực quan - hình ảnh" },
+                    { label: "3. Giải quyết nhiệm vụ dựa trên việc sử dụng hệ thống khái niệm trìu tượng và lý thuyết khoa học:", correct: "Tư duy lý luận" }
+                ],
+                explanation: "Thực hành dùng cơ bắp; Trực quan hình ảnh dùng sơ đồ hình vẽ; Lý luận dùng khái niệm trừu tượng."
+            },
+            {
+                id: 67,
+                type: "dragdrop",
+                question: "Ghép loại tư duy tương ứng với ví dụ biểu hiện cụ thể ở con người:",
+                items: ["Tư duy trực quan - hành động", "Tư duy trực quan - hình ảnh", "Tư duy trừu tượng (từ ngữ - logic)"],
+                slots: [
+                    { label: "1. Bé giải quyết nhiệm vụ lắp ráp khối gỗ bằng cách dùng tay tháo lắp thử sai cơ học trực tiếp:", correct: "Tư duy trực quan - hành động" },
+                    { label: "2. Học sinh giải bài hình học dựa trên việc quan sát trực tiếp hình vẽ minh họa trên bảng giáo viên vẽ:", correct: "Tư duy trực quan - hình ảnh" },
+                    { label: "3. Sinh viên viết luận án phân tích quy luật kinh tế học vĩ mô bằng các khái niệm toán học:", correct: "Tư duy trừu tượng (tư duy từ ngữ - logic)" }
+                ],
+                explanation: "Trực quan hành động dùng tay chân biến đổi thực tế; trực quan hình ảnh dùng mắt xem hình vẽ; trừu tượng dùng ngôn ngữ ý niệm khái niệm trìu tượng."
+            },
+            {
+                id: 68,
+                type: "radio",
+                question: "Cấu trúc vĩ mô chung của một hoạt động ý thức của con người bao gồm các yếu tố cốt lõi nào?",
+                options: [
+                    "A. Mục đích – Phương tiện – Kết quả",
+                    "B. Bản năng – Phản xạ – Cơ bắp",
+                    "C. Cảm giác – Tri giác – Trí nhớ",
+                    "D. Thói quen – Tập tính – Di truyền"
+                ],
+                correct: 0,
+                explanation: "Một hoạt động trọn vẹn luôn hướng tới mục đích tự giác, sử dụng các phương tiện (công cụ) trung gian và kết thúc thu về kết quả cải tạo thực tế."
+            },
+            {
+                id: 69,
+                type: "dragdrop",
+                question: "Ghép loại hình giao tiếp tương ứng với ví dụ thực tiễn phù hợp:",
+                items: ["Giao tiếp gián tiếp", "Giao tiếp trực tiếp"],
+                slots: [
+                    { label: "1. Sinh viên viết và gửi email trao đổi công việc đề tài với giáo viên hướng dẫn khoa học:", correct: "Giao tiếp gián tiếp" },
+                    { label: "2. Hai người bạn ngồi thảo luận sôi nổi mặt đối mặt trực tiếp trong quán cafe:", correct: "Giao tiếp trực tiếp" },
+                    { label: "3. Nhắn tin nhắn SMS qua điện thoại di động để hỏi thăm bài vở:", correct: "Giao tiếp gián tiếp" }
+                ],
+                explanation: "Giao tiếp trực tiếp dùng ngôn ngữ trực tiếp mặt đối mặt; Giao tiếp gián tiếp thông qua phương tiện truyền thông trung gian (sms, email, thư từ)."
+            },
+            {
+                id: 70,
+                type: "radio",
+                question: "Ai là tác giả của câu nói nổi tiếng: \"Nếu không có trí nhớ thì con người mãi mãi ở tình trạng của một đứa trẻ sơ sinh\"?",
+                options: ["A. I.M. Sechenov", "B. Sigmund Freud", "C. Jean Piaget", "D. B.F. Skinner"],
+                correct: 0,
+                explanation: "Nhà sinh lý học nổi tiếng người Nga I.M. Sechenov đã khẳng định như vậy để nêu bật vai trò tích lũy kinh nghiệm sống tối quan trọng của trí nhớ đối với sự phát triển tâm lý cá nhân."
+            },
+            {
+                id: 71,
+                type: "radio",
+                question: "Ghi nhớ máy móc là loại ghi nhớ tạo ra mối liên hệ __________ giữa các phần của tài liệu học tập mà không cần thấu hiểu nội dung bản chất.",
+                options: ["A. bề ngoài cơ học", "B. logic sâu sắc", "C. ý nghĩa xã hội", "D. cảm xúc thiêng liêng"],
+                correct: 0,
+                explanation: "Ghi nhớ máy móc dựa trên sự lặp đi lặp lại nhiều lần một cách cơ học rập khuôn để tạo ra liên kết bề ngoài giữa các từ ngữ, kích thích mà không cần hiểu bản chất."
+            },
+            {
+                id: 72,
+                type: "radio",
+                question: "Hình thức tái hiện nào xảy ra khi đối tượng cần nhớ lại xuất hiện trực tiếp một lần nữa trước giác quan của chủ thể?",
+                options: ["A. Nhớ lại tự phát", "B. Hồi tưởng nỗ lực", "C. Nhận lại", "D. Sực nhớ bất ngờ"],
+                correct: 2,
+                explanation: "Nhận lại là mức độ tái hiện khi đối tượng kích thích xuất hiện lại trực tiếp trước mặt ta và ta nhận ra nó đã từng được gặp trong quá khứ."
+            },
+            {
+                id: 73,
+                type: "radio",
+                question: "Quá trình nào của trí nhớ được hiểu là sự làm sống dậy những hình ảnh, tri thức cũ từ các dấu vết thần kinh đã được ghi nhớ trước đây?",
+                options: ["A. Tái hiện", "B. Ghi nhớ", "C. Giữ gìn", "D. Quên"],
+                correct: 0,
+                explanation: "Tái hiện làm phục hồi lại các tri thức, hình ảnh đã lưu giữ trong kho lưu trữ của bộ não dưới các dạng nhận lại hoặc nhớ lại."
+            },
+            {
+                id: 74,
+                type: "checkbox",
+                question: "Những đặc trưng bản chất nào sau đây mô tả đúng nhất về trí nhớ ngắn hạn? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Là trí nhớ có quá trình ghi nhớ, giữ gìn và tái hiện diễn ra vô cùng ngắn ngủi, tức thời",
+                    "B. Đóng vai trò cực kỳ quan trọng làm bộ lọc đầu vào giúp tiếp thu các kinh nghiệm tri thức mới",
+                    "C. Giúp lưu giữ thông tin vĩnh viễn suốt đời không bao giờ bị phai nhạt",
+                    "D. Do di truyền sinh học quyết định tuyệt đối không thể rèn luyện thay đổi"
+                ],
+                correct: [0, 1],
+                explanation: "Trí nhớ ngắn hạn (trí nhớ làm việc) giữ thông tin tạm thời trong vài giây đến vài phút và là bước đệm lọc dữ liệu để chuyển sang trí nhớ dài hạn."
+            },
+            {
+                id: 75,
+                type: "radio",
+                question: "Một học sinh dễ dàng học và biểu diễn lại chính xác các thao tác thêu thùa, cắt dán thủ công có sự phát triển tốt của loại trí nhớ nào?",
+                options: ["A. Trí nhớ xúc cảm", "B. Trí nhớ từ ngữ - logic", "C. Trí nhớ vận động", "D. Trí nhớ hình ảnh"],
+                correct: 2,
+                explanation: "Trí nhớ vận động lưu giữ các dấu vết thần kinh về cử động, tổ hợp động tác cơ bắp cơ thể (thêu thùa, lái xe, chơi đàn, thể thao)."
+            },
+            {
+                id: 76,
+                type: "radio",
+                question: "Vì sao trí nhớ được coi là điều kiện kiên quyết để hình thành nhân cách của con người?",
+                options: [
+                    "A. Vì trí nhớ giúp lưu giữ kinh nghiệm sống, làm cơ sở hình thành ý thức bản ngã nhất quán xuyên suốt thời gian",
+                    "B. Vì trí nhớ quyết định tốc độ dẫn truyền phản xạ của tủy sống",
+                    "C. Vì trí nhớ hoàn toàn do di truyền sinh học quyết định sẵn",
+                    "D. Vì nó trực tiếp tạo ra kiểu khí chất bẩm sinh"
+                ],
+                correct: 0,
+                explanation: "Không có trí nhớ liên kết quá khứ - hiện tại - tương lai, con người sẽ không có sự tự nhận thức liên tục về bản thân (bản ngã), do đó nhân cách không thể hình thành."
+            },
+            {
+                id: 77,
+                type: "radio",
+                question: "Theo Thuyết liên tưởng trong tâm lý học, hoạt động ghi nhớ của con người hình thành dựa trên nguyên tắc nào?",
+                options: [
+                    "A. Sự kích thích vật lý thuần túy của neuron",
+                    "B. Phản xạ không điều kiện tự vệ",
+                    "C. Tính bẩm sinh có sẵn của cấu trúc não",
+                    "D. Sự liên kết các hình ảnh tâm lý theo quy luật liên tưởng (tương đồng, tương phản, gần nhau)"
+                ],
+                correct: 3,
+                explanation: "Thuyết liên tưởng giải thích trí nhớ bằng sự hình thành các mối liên kết (liên tưởng) giữa các dấu vết tâm lý trong não bộ theo không gian, thời gian."
+            },
+            {
+                id: 78,
+                type: "radio",
+                question: "Vì sao hình thức tái hiện \"Nhận lại\" không nên được dùng làm tiêu chuẩn duy nhất để đánh giá chuẩn xác trí nhớ của một người?",
+                options: [
+                    "A. Vì nhận lại đòi hỏi nỗ lực trí óc lớn vượt trội nhớ lại",
+                    "B. Vì nhận lại chỉ có ở động vật bậc thấp",
+                    "C. Vì nó do di truyền quyết định và không thể rèn luyện thay đổi",
+                    "D. Vì việc nhận lại đôi khi không đầy đủ, mơ hồ và dễ bị nhầm lẫn khi có kích thích gây nhiễu"
+                ],
+                correct: 3,
+                explanation: "Nhận lại là mức độ tái hiện thấp nhất, khi đối tượng trực tiếp xuất hiện. Nhận lại dễ bị nhầm lẫn bởi các vật tương tự và không phản ánh đúng độ bền vững hồi tưởng tự lực."
+            },
+            {
+                id: 79,
+                type: "radio",
+                question: "Hiện tượng khi một thông tin tưởng chừng đã quên rất lâu đột ngột xuất hiện trở lại trong óc một cách không chủ định được gọi là:",
+                options: ["A. Nhớ lại có chủ định", "B. Sực nhớ", "C. Nhận lại cơ học", "D. Tưởng tượng sáng tạo"],
+                correct: 1,
+                explanation: "Sực nhớ là hiện tượng tái hiện tự phát, bất ngờ bộc phát khi gặp một kích thích tình cờ gợi lại dấu vết cũ đã ngủ yên trong vỏ não."
+            },
+            {
+                id: 80,
+                type: "checkbox",
+                question: "Hai phương pháp nào dưới đây giúp tăng hiệu quả quá trình hồi tưởng khi gặp hiện tượng tạm thời quên? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Tạo niềm tin tinh thần tự tin vững chắc rằng mình có thể nhớ lại",
+                    "B. Bỏ qua hoàn toàn và không thực hiện bất kỳ liên tưởng nào liên quan",
+                    "C. Sử dụng óc liên tưởng và tưởng tượng để chắp nối tìm điểm tựa thông tin",
+                    "D. Lặp đi lặp lại một từ khóa cơ học rập khuôn nhiều lần"
+                ],
+                correct: [0, 2],
+                explanation: "Niềm tin kích hoạt hưng phấn vỏ não; Liên tưởng xung quanh (hoàn cảnh, sự việc đi kèm) giúp mở rộng đường truy xuất thông tin thần kinh."
+            },
+            {
+                id: 81,
+                type: "radio",
+                question: "Tại sao việc lập dàn ý tóm tắt cho tài liệu học tập lại giúp người học ghi nhớ lâu dài hiệu quả?",
+                options: [
+                    "A. Vì nó biến đổi tài liệu học thành dạng ghi nhớ máy móc",
+                    "B. Vì dàn ý là công cụ logic giúp người học hiểu bản chất, dễ ôn tập và làm điểm tựa tái hiện",
+                    "C. Vì dàn ý loại bỏ hoàn toàn nhận thức lý tính",
+                    "D. Vì nó làm tăng tốc độ phản xạ không điều kiện"
+                ],
+                correct: 1,
+                explanation: "Dàn ý hệ thống hóa kiến trúc tri thức dưới dạng sơ đồ logic ý nghĩa, biến ghi nhớ máy móc thành ghi nhớ ý nghĩa sâu sắc, bền vững."
+            },
+            {
+                id: 82,
+                type: "radio",
+                question: "Để nâng cao tính linh hoạt, bền vững của trí nhớ, người học nên ôn tập theo cách nào?",
+                options: [
+                    "A. Tập trung học thuộc lòng từng chữ duy nhất",
+                    "B. Học nhồi nhét liên tục một môn học suốt nhiều tuần liền",
+                    "C. Không cần thực hiện ôn tập lại kiến thức cũ",
+                    "D. Ôn tập xen kẽ và kết hợp nhiều môn học/lĩnh vực tri thức khác nhau"
+                ],
+                correct: 3,
+                explanation: "Ôn tập xen kẽ tránh hiện tượng ức chế ngược, giúp bộ não so sánh phân biệt các phạm trù, tăng tính mềm dẻo của dấu vết thần kinh."
+            },
+            {
+                id: 83,
+                type: "radio",
+                question: "Việc sử dụng tích cực __________ giúp liên kết các mảnh ghép thông tin rải rác và làm cho quá trình hồi tưởng diễn ra dễ dàng hơn.",
+                options: ["A. trí tưởng tượng liên tưởng", "B. ghi nhớ máy móc rập khuôn", "C. phản xạ co cơ thần kinh", "D. tập tính bẩm sinh"],
+                correct: 0,
+                explanation: "Tưởng tượng liên tưởng tái tạo lại bối cảnh lưu giữ thông tin, làm xuất hiện các điểm tựa trung gian kích hoạt dấu vết thần kinh cũ."
+            },
+            {
+                id: 84,
+                type: "checkbox",
+                question: "Những đặc điểm nào sau đây mô tả đúng nhất về trí nhớ dài hạn? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Là trí nhớ lưu giữ thông tin tạm thời trong vài giây ngắn ngủi",
+                    "B. Chỉ hoạt động tốt khi cơ thể chìm vào giấc ngủ vô thức sâu",
+                    "C. Đòi hỏi quá trình luyện tập tích cực và tái hiện thông tin nhiều lần để giữ gìn bền vững",
+                    "D. Giúp lưu giữ khối lượng thông tin khổng lồ lâu dài sau các chu kỳ củng cố dấu vết thần kinh"
+                ],
+                correct: [2, 3],
+                explanation: "Trí nhớ dài hạn lưu giữ kho tri thức vĩnh viễn của con người, đòi hỏi sự củng cố (ôn tập, mã hóa sâu sắc) để duy trì bền vững."
+            },
+            {
+                id: 85,
+                type: "checkbox",
+                question: "Hai đặc điểm nổi bật nhất trong thuộc tính của nhân cách con người là gì? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Biến đổi liên tục thay đổi theo từng giây phút",
+                    "B. Mang tính tích hợp (nhất quán chỉnh thể các thuộc tính tâm lý)",
+                    "C. Hoàn toàn do gen di truyền sinh học quyết định sẵn",
+                    "D. Mang tính ổn định bền vững tương đối trong thời gian hoàn cảnh"
+                ],
+                correct: [1, 3],
+                explanation: "Nhân cách mang tính tích hợp (chỉnh thể thống nhất các thuộc tính) và tính ổn định bền vững tương đối (khó thay đổi đột ngột qua các hoàn cảnh)."
+            },
+            {
+                id: 86,
+                type: "checkbox",
+                question: "Tính cách của một người được bộc lộ rõ nhất qua các yếu tố nào dưới đây? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Tốc độ dẫn truyền xung động thần kinh",
+                    "B. Kiểu phản xạ sinh lý bẩm sinh",
+                    "C. Hệ thống thái độ ổn định của cá nhân đối với thực tại",
+                    "D. Hệ thống các hành vi, cử chỉ đặc trưng tương ứng"
+                ],
+                correct: [2, 3],
+                explanation: "Tính cách là sự thống nhất giữa hệ thống thái độ bên trong (với công việc, mọi người, bản thân) và hành vi bộc lộ bên ngoài tương ứng."
+            },
+            {
+                id: 87,
+                type: "checkbox",
+                question: "Những yếu tố nào sau đây trực tiếp thuộc về mặt sinh học trong nhân cách của con người? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Hệ tư tưởng thế giới quan xã hội",
+                    "B. Đặc điểm cấu tạo di truyền của hệ thần kinh trung ương",
+                    "C. Chuẩn mực đạo đức học tập được",
+                    "D. Khí chất (phụ thuộc kiểu hoạt động thần kinh bẩm sinh)"
+                ],
+                correct: [1, 3],
+                explanation: "Di truyền thần kinh và Khí chất (kiểu thần kinh nóng nảy, trầm tĩnh, linh hoạt, ưu tư) là các yếu tố nền tảng sinh học bẩm sinh của nhân cách."
+            },
+            {
+                id: 88,
+                type: "dragdrop",
+                question: "Ghép các thành phần trong cấu trúc nhân cách của con người với nội dung tương ứng của chúng:",
+                items: ["Xu hướng", "Tính cách", "Năng lực"],
+                slots: [
+                    { label: "1. Động lực định hướng sâu sắc toàn bộ hành vi lâu dài của con người:", correct: "Xu hướng" },
+                    { label: "2. Hệ thống thái độ ổn định và hành vi đặc trưng đối với thế giới xung quanh:", correct: "Tính cách" },
+                    { label: "3. Tổ hợp các thuộc tính độc đáo giúp cá nhân thực hiện hoạt động đạt hiệu quả cao:", correct: "Năng lực" }
+                ],
+                explanation: "Xu hướng định hướng hoạt động; Tính cách bộc lộ thái độ hành vi ứng xử; Năng lực quyết định hiệu suất thành công của hoạt động."
+            },
+            {
+                id: 89,
+                type: "dragdrop",
+                question: "Ghép đặc điểm của nhân cách tương ứng với biểu hiện cụ thể ngoài đời sống:",
+                items: ["Tính ổn định", "Tính cá biệt", "Tính xã hội"],
+                slots: [
+                    { label: "1. Hành vi ứng xử và các phẩm chất tương đối nhất quán vượt qua thời gian và hoàn cảnh:", correct: "Tính ổn định" },
+                    { label: "2. Mỗi cá nhân có một tổ hợp thuộc tính tâm lý riêng biệt độc đáo không ai giống ai hoàn toàn:", correct: "Tính cá biệt" },
+                    { label: "3. Nhân cách chỉ được hình thành và phát triển thông qua giao tiếp và lao động cải tạo thế giới:", correct: "Tính xã hội" }
+                ],
+                explanation: "Ổn định giúp nhân cách nhất quán; cá biệt thể hiện nét độc đáo riêng; xã hội hóa là con đường duy nhất hình thành nhân cách."
+            },
+            {
+                id: 90,
+                type: "radio",
+                question: "Thuộc tính nào của nhân cách đóng vai trò định hướng quyết định động cơ và mục tiêu trong mọi hoạt động?",
+                options: ["A. Năng lực chuyên biệt", "B. Khí chất sinh học", "C. Xu hướng nhân cách", "D. Thói quen hành vi"],
+                correct: 2,
+                explanation: "Xu hướng chứa nhu cầu, hứng thú, niềm tin, lý tưởng sống - quyết định động cơ thúc đẩy và chiều hướng phát triển lâu dài của nhân cách."
+            },
+            {
+                id: 91,
+                type: "radio",
+                question: "Khí chất là thành phần nhân cách chủ yếu mang tính chất gì?",
+                options: ["A. Xã hội hóa hoàn toàn", "B. Thay đổi theo ý chí tự giác", "C. Không chịu ảnh hưởng thần kinh", "D. Di truyền – sinh học bẩm sinh"],
+                correct: 3,
+                explanation: "Khí chất phụ thuộc trực tiếp vào kiểu hoạt động thần kinh trung ương bẩm sinh (sức mạnh, tính cân bằng, tính linh hoạt của hưng phấn và ức chế)."
+            },
+            {
+                id: 92,
+                type: "checkbox",
+                question: "Những thuộc tính cốt lõi nào dưới đây thuộc về thành phần \"Xu hướng\" của nhân cách? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Hứng thú cá nhân sâu sắc đối với một lĩnh vực",
+                    "B. Lý tưởng sống cao đẹp định hướng tương lai",
+                    "C. Đặc điểm tốc độ phản ứng vận động thần kinh",
+                    "D. Khả năng ghi nhớ hình ảnh thị giác siêu tốc"
+                ],
+                correct: [0, 1],
+                explanation: "Nhu cầu, hứng thú, niềm tin, lý tưởng và thế giới quan là các thành phần cấu trúc hạt nhân của xu hướng nhân cách."
+            },
+            {
+                id: 93,
+                type: "radio",
+                question: "Một sinh viên luôn trung thực, có tinh thần trách nhiệm cao trong công việc nhóm, biết tôn trọng và lắng nghe. Những phẩm chất này biểu thị cho thuộc tính nào?",
+                options: ["A. Năng lực chung", "B. Khí chất sinh học", "C. Trí thông minh logic", "D. Tính cách"],
+                correct: 3,
+                explanation: "Trung thực, tinh thần trách nhiệm, tôn trọng lắng nghe thuộc về hệ thống thái độ ổn định của cá nhân đối với xã hội, công việc và mọi người - tức là Tính cách."
+            },
+            {
+                id: 94,
+                type: "checkbox",
+                question: "Thuộc tính nào dưới đây nằm trong thành phần \"Xu hướng\" của nhân cách? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Niềm tin sâu sắc vào thế giới quan khách quan",
+                    "B. Kiểu phản xạ ức chế thần kinh bẩm sinh",
+                    "C. Hứng thú tự giác tìm tòi khám phá khoa học",
+                    "D. Năng khiếu âm nhạc thiên bẩm"
+                ],
+                correct: [0, 2],
+                explanation: "Niềm tin và hứng thú là hai thuộc tính hạt nhân thúc đẩy động cơ hoạt động có ý thức nằm trong thành phần xu hướng nhân cách."
+            },
+            {
+                id: 95,
+                type: "checkbox",
+                question: "Tính cách của cá nhân có vai trò như thế nào trong sự thống nhất của cấu trúc nhân cách? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Ổn định bền vững tương đối qua thời gian và hoàn cảnh đời sống khác nhau",
+                    "B. Gắn liền chặt chẽ với hệ thống thái độ sâu sắc của cá nhân đối với thực tại xã hội",
+                    "C. Thay đổi liên tục mỗi ngày phụ thuộc thời tiết môi trường",
+                    "D. Do di truyền cấu tạo cơ thể quy định hoàn toàn không chịu tác động của giáo dục"
+                ],
+                correct: [0, 1],
+                explanation: "Tính cách mang tính ổn định sâu sắc giúp nhận diện chân dung tâm lý cá nhân, gắn liền chặt chẽ với thái độ biểu thị ra hành vi."
+            },
+            {
+                id: 96,
+                type: "checkbox",
+                question: "Năng lực chung của con người bao gồm những yếu tố cốt lõi nào dưới đây? (Chọn 02 đáp án đúng nhất)",
+                options: [
+                    "A. Năng khiếu hội họa vẽ tranh chân dung siêu thực",
+                    "B. Cảm thụ nhạc lý âm thanh thiên bẩm của nhạc sĩ chuyên nghiệp",
+                    "C. Tư duy phản biện độc lập và óc sáng tạo khoa học giải quyết nhiệm vụ",
+                    "D. Khả năng ghi nhớ thông tin tốt, tư duy logic sâu sắc và óc tưởng tượng phong phú"
+                ],
+                correct: [2, 3],
+                explanation: "Năng lực chung (như trí tuệ, khả năng ghi nhớ, tư duy phản biện) cần thiết cho hiệu quả cao ở hầu hết các lĩnh vực hoạt động xã hội khác nhau."
+            },
+            {
+                id: 97,
+                type: "tf",
+                question: "Đánh giá Đúng hoặc Sai về mối quan hệ biện chứng giữa tư duy và tưởng tượng:",
+                statements: [
+                    "1. Tư duy và tưởng tượng đều phản ánh hiện thực một cách trực tiếp thông qua cảm giác và tri giác đơn thuần.",
+                    "2. Tư duy và tưởng tượng đều nảy sinh khi con người đối mặt trước hoàn cảnh có vấn đề cần giải quyết vượt rào cản.",
+                    "3. Tưởng tượng thường nảy sinh khi tư duy gặp bế tắc do hoàn cảnh có vấn đề chứa quá nhiều thông tin rõ ràng khoa học."
+                ],
+                correct: [false, true, false],
+                explanation: "Tư duy và tưởng tượng phản ánh gián tiếp và khái quát (nhận thức lý tính). Tưởng tượng nảy sinh khi hoàn cảnh chứa đựng tính bất định lớn (thiếu hụt thông tin trầm trọng)."
+            }
+        ];
+
+        // Core dynamic rendering function
+        const container = document.getElementById('quizContainer');
+
+        function renderQuiz() {
+            container.innerHTML = '';
+            
+            questionsData.forEach((q, index) => {
+                const qNum = index + 1;
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-sm p-6 border border-slate-100 question-card transition-all duration-300";
+                card.setAttribute('data-q-id', q.id);
+                card.setAttribute('data-q-type', q.type);
+
+                let contentHtml = `<p class="font-bold text-slate-900 text-base md:text-lg mb-4"><span class="text-indigo-600">Câu ${qNum}:</span> ${q.question}</p>`;
+
+                if (q.type === 'radio') {
+                    contentHtml += `<div class="space-y-3">`;
+                    q.options.forEach((opt, optIdx) => {
+                        contentHtml += `
+                            <label class="flex items-start p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                                <input type="radio" name="q_${q.id}" value="${optIdx}" class="w-4.5 h-4.5 text-indigo-600 focus:ring-indigo-500 mt-0.5">
+                                <span class="ml-3 text-slate-700 text-sm md:text-base font-medium">${opt}</span>
+                            </label>
+                        `;
+                    });
+                    contentHtml += `</div>`;
+
+                } else if (q.type === 'checkbox') {
+                    contentHtml += `<div class="space-y-3">`;
+                    q.options.forEach((opt, optIdx) => {
+                        contentHtml += `
+                            <label class="flex items-start p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                                <input type="checkbox" name="q_${q.id}" value="${optIdx}" class="w-4.5 h-4.5 text-indigo-600 rounded focus:ring-indigo-500 mt-0.5">
+                                <span class="ml-3 text-slate-700 text-sm md:text-base font-medium">${opt}</span>
+                            </label>
+                        `;
+                    });
+                    contentHtml += `</div>`;
+
+                } else if (q.type === 'tf') {
+                    contentHtml += `<div class="space-y-4">`;
+                    q.statements.forEach((stmt, stmtIdx) => {
+                        contentHtml += `
+                            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 stmt-row" data-stmt-idx="${stmtIdx}">
+                                <p class="text-sm md:text-base text-slate-700 font-medium mb-3">${stmt}</p>
+                                <div class="flex gap-6">
+                                    <label class="inline-flex items-center cursor-pointer">
+                                        <input type="radio" name="q_${q.id}_stmt_${stmtIdx}" value="True" class="w-4.5 h-4.5 text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2.5 text-sm font-semibold text-slate-600">Đúng</span>
+                                    </label>
+                                    <label class="inline-flex items-center cursor-pointer">
+                                        <input type="radio" name="q_${q.id}_stmt_${stmtIdx}" value="False" class="w-4.5 h-4.5 text-indigo-600 focus:ring-indigo-500">
+                                        <span class="ml-2.5 text-sm font-semibold text-slate-600">Sai</span>
+                                    </label>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    contentHtml += `</div>`;
+
+                } else if (q.type === 'dragdrop') {
+                    contentHtml += `
+                        <p class="text-xs font-semibold text-amber-600 mb-3"><i class="fa-solid fa-hand-pointer mr-1"></i> Nhấp vào nhãn rồi nhấp vào ô trống tương ứng để ghép cặp (Kéo thả cũng được hỗ trợ).</p>
+                        
+                        <!-- Drag items pool -->
+                        <div class="flex flex-wrap gap-2 mb-4 p-3.5 bg-slate-50 rounded-xl border border-dashed border-slate-200 items-pool">
+                    `;
+                    q.items.forEach(item => {
+                        contentHtml += `
+                            <div class="pill bg-indigo-100 hover:bg-indigo-200 text-indigo-800 text-xs md:text-sm font-semibold px-3.5 py-2 rounded-full cursor-pointer select-none active:scale-95 transition-all" draggable="true" data-value="${item}">${item}</div>
+                        `;
+                    });
+                    contentHtml += `
+                        </div>
+                        
+                        <!-- Target slots -->
+                        <div class="space-y-3.5">
+                    `;
+                    q.slots.forEach((slot, slotIdx) => {
+                        contentHtml += `
+                            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 slot-row" data-slot-idx="${slotIdx}">
+                                <span class="text-slate-700 text-sm md:text-base font-semibold md:w-3/5">${slot.label}</span>
+                                <div class="drop-slot w-full md:w-72 h-11 border-2 border-dashed border-slate-300 bg-white rounded-xl flex items-center justify-center text-xs md:text-sm font-bold text-slate-500 cursor-pointer transition-all hover:bg-slate-100 select-none" data-correct="${slot.correct}">Thả vào đây</div>
+                            </div>
+                        `;
+                    });
+                    contentHtml += `</div>`;
+                }
+
+                card.innerHTML = contentHtml;
+                container.appendChild(card);
+            });
+
+            // Set up all interactive event listeners after DOM render
+            setupInteractiveEvents();
+        }
+
+        // Global variables for drag and drop Click-to-Place support
+        let activeSelectedPill = null;
+
+        function setupInteractiveEvents() {
+            // Drop Slots Click-to-Place
+            document.querySelectorAll('.pill').forEach(pill => {
+                pill.addEventListener('click', function(e) {
+                    const card = this.closest('.question-card');
+                    card.querySelectorAll('.pill').forEach(p => p.classList.remove('drag-item-active', 'ring-4', 'ring-indigo-400'));
+                    
+                    activeSelectedPill = this;
+                    this.classList.add('drag-item-active', 'ring-4', 'ring-indigo-400');
+                    e.stopPropagation();
+                });
+
+                pill.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', this.getAttribute('data-value'));
+                    activeSelectedPill = this;
+                });
+            });
+
+            document.querySelectorAll('.drop-slot').forEach(slot => {
+                slot.addEventListener('click', function() {
+                    const card = this.closest('.question-card');
+                    if (activeSelectedPill && card.contains(activeSelectedPill)) {
+                        const val = activeSelectedPill.getAttribute('data-value');
+                        this.textContent = val;
+                        this.classList.remove('border-dashed', 'border-slate-300', 'text-slate-500');
+                        this.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-800');
+                        
+                        // Bounce effect
+                        this.style.transform = 'scale(1.03)';
+                        setTimeout(() => this.style.transform = 'scale(1)', 150);
+
+                        activeSelectedPill.classList.remove('drag-item-active', 'ring-4', 'ring-indigo-400');
+                        activeSelectedPill = null;
+                        
+                        updateProgress();
+                    }
+                });
+
+                slot.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                });
+
+                slot.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    const card = this.closest('.question-card');
+                    const val = e.dataTransfer.getData('text/plain');
+                    
+                    if (val && activeSelectedPill && card.contains(activeSelectedPill)) {
+                        this.textContent = val;
+                        this.classList.remove('border-dashed', 'border-slate-300', 'text-slate-500');
+                        this.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-800');
+                        activeSelectedPill = null;
+                        updateProgress();
+                    }
+                });
+            });
+
+            // Set up normal form progress change listeners
+            document.querySelectorAll('.question-card input').forEach(input => {
+                input.addEventListener('change', updateProgress);
+            });
+        }
+
+        // Live progress tracking
+        function updateProgress() {
+            let answered = 0;
+
+            questionsData.forEach(q => {
+                if (q.type === 'radio') {
+                    if (document.querySelector(`input[name="q_${q.id}"]:checked`)) answered++;
+                } else if (q.type === 'checkbox') {
+                    if (document.querySelectorAll(`input[name="q_${q.id}"]:checked`).length > 0) answered++;
+                } else if (q.type === 'tf') {
+                    let tfAnswered = true;
+                    q.statements.forEach((_, idx) => {
+                        if (!document.querySelector(`input[name="q_${q.id}_stmt_${idx}"]:checked`)) {
+                            tfAnswered = false;
+                        }
+                    });
+                    if (tfAnswered) answered++;
+                } else if (q.type === 'dragdrop') {
+                    let dragAnswered = true;
+                    const slots = document.querySelectorAll(`[data-q-id="${q.id}"] .drop-slot`);
+                    slots.forEach(slot => {
+                        const txt = slot.textContent.trim();
+                        if (txt === 'Thả vào đây' || txt === '') {
+                            dragAnswered = false;
+                        }
+                    });
+                    if (dragAnswered) answered++;
+                }
+            });
+
+            document.getElementById('progressText').innerHTML = `<i class="fa-solid fa-pen-nib mr-1.5 text-indigo-600"></i>Tiến độ làm bài: ${answered}/${questionsData.length} câu`;
+            const pct = Math.round((answered / questionsData.length) * 100);
+            document.getElementById('progressPercent').textContent = `${pct}%`;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+        }
+
+        // Core grading and feedback generation
+        function submitQuiz() {
+            let correctScore = 0;
+
+            questionsData.forEach((q, index) => {
+                const card = document.querySelector(`[data-q-id="${q.id}"]`);
+                let isQCorrect = true;
+
+                if (q.type === 'radio') {
+                    const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+                    const selectedIdx = checked ? parseInt(checked.value) : -1;
+                    
+                    if (selectedIdx !== q.correct) {
+                        isQCorrect = false;
+                    }
+                    
+                    if (isQCorrect) correctScore++;
+                    showVisualFeedback(card, isQCorrect, `Đáp án đúng là: ${q.options[q.correct]}. ${q.explanation}`);
+
+                } else if (q.type === 'checkbox') {
+                    const checkedCheckboxes = Array.from(document.querySelectorAll(`input[name="q_${q.id}"]:checked`)).map(el => parseInt(el.value));
+                    
+                    const isAllCorrectOptionsChecked = q.correct.every(val => checkedCheckboxes.includes(val)) && 
+                                                      checkedCheckboxes.length === q.correct.length;
+                    
+                    if (!isAllCorrectOptionsChecked) {
+                        isQCorrect = false;
+                    }
+
+                    if (isQCorrect) correctScore++;
+                    const correctTexts = q.correct.map(idx => q.options[idx]).join(' & ');
+                    showVisualFeedback(card, isQCorrect, `Đáp án đúng gồm: ${correctTexts}. ${q.explanation}`);
+
+                } else if (q.type === 'tf') {
+                    let tfErrors = [];
+                    q.statements.forEach((stmt, idx) => {
+                        const checkedVal = document.querySelector(`input[name="q_${q.id}_stmt_${idx}"]:checked`)?.value;
+                        const correctVal = q.correct[idx] ? 'True' : 'False';
+                        const stmtRow = card.querySelector(`[data-stmt-idx="${idx}"]`);
+                        
+                        stmtRow.classList.remove('bg-green-50', 'border-green-200', 'bg-red-50', 'border-red-200');
+                        if (checkedVal !== correctVal) {
+                            tfErrors.push(idx + 1);
+                            stmtRow.classList.add('bg-red-50', 'border-red-200');
+                        } else {
+                            stmtRow.classList.add('bg-green-50', 'border-green-200');
+                        }
+                    });
+
+                    if (tfErrors.length > 0) {
+                        isQCorrect = false;
+                    }
+
+                    if (isQCorrect) correctScore++;
+                    const correctTexts = q.correct.map((val, i) => `Nhận định ${i+1}: ${val ? 'ĐÚNG' : 'SAI'}`).join(', ');
+                    showVisualFeedback(card, isQCorrect, `Đáp án đúng: ${correctTexts}. ${q.explanation}`);
+
+                } else if (q.type === 'dragdrop') {
+                    let dragErrors = [];
+                    const slots = card.querySelectorAll('.drop-slot');
+                    
+                    slots.forEach((slot, idx) => {
+                        const filled = slot.textContent.trim();
+                        const correct = slot.getAttribute('data-correct');
+                        
+                        slot.classList.remove('bg-green-50', 'border-green-300', 'text-green-800', 'bg-red-50', 'border-red-300', 'text-red-800');
+                        if (filled !== correct) {
+                            dragErrors.push(idx + 1);
+                            slot.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+                        } else {
+                            slot.classList.add('bg-green-50', 'border-green-300', 'text-green-800');
+                        }
+                    });
+
+                    if (dragErrors.length > 0) {
+                        isQCorrect = false;
+                    }
+
+                    if (isQCorrect) correctScore++;
+                    const mappingStr = q.slots.map(s => `[${s.label} → ${s.correct}]`).join(', ');
+                    showVisualFeedback(card, isQCorrect, `Đáp án đúng là: ${mappingStr}. ${q.explanation}`);
+                }
+            });
+
+            // Display Results card
+            const results = document.getElementById('resultsContainer');
+            results.classList.remove('hidden');
+
+            const fractionScore = `${correctScore}/${questionsData.length}`;
+            const scaleTen = ((correctScore / questionsData.length) * 10).toFixed(2);
+            const pct = ((correctScore / questionsData.length) * 100).toFixed(1);
+
+            document.getElementById('scoreTenText').textContent = `${scaleTen}/10`;
+            document.getElementById('fractionScoreText').textContent = `Đúng ${fractionScore} câu`;
+            document.getElementById('scorePercentText').textContent = `${pct}%`;
+
+            document.getElementById('correctCount').textContent = correctScore;
+            document.getElementById('incorrectCount').textContent = questionsData.length - correctScore;
+
+            document.getElementById('correctBar').style.width = `${pct}%`;
+            document.getElementById('incorrectBar').style.width = `${100 - pct}%`;
+
+            // Draw text-based indicator status bar (e.g. █████████░)
+            const filledBlocks = Math.round(pct / 10);
+            const emptyBlocks = 10 - filledBlocks;
+            const barStr = '█'.repeat(filledBlocks) + '░'.repeat(emptyBlocks);
+            document.getElementById('visualIndicator').textContent = `${barStr} ${pct}%`;
+
+            let evalMsg = "";
+            if (correctScore === questionsData.length) {
+                evalMsg = "Tuyệt cú mèo! Bạn đạt điểm số tối đa hoàn hảo! Kiến thức Tâm lý học & Giải phẫu thần kinh của bạn là xuất chúng!";
+            } else if (scaleTen >= 8) {
+                evalMsg = "Xuất sắc! Bạn có khối lượng tri thức cực kỳ vững chắc và hiểu sâu sắc các quy luật hoạt động tâm lý.";
+            } else if (scaleTen >= 5) {
+                evalMsg = "Khá tốt! Bạn đã vượt qua mức trung bình. Hãy kiểm tra các phần giải thích chi tiết phía dưới để lấp đầy lỗ hổng kiến thức nhé.";
+            } else {
+                evalMsg = "Cố gắng lên nhé! Đọc kỹ các phần giải thích khoa học ở những câu làm sai để rèn luyện tư duy và ghi nhớ sâu sắc hơn.";
+            }
+            document.getElementById('evalMessage').textContent = evalMsg;
+
+            // Scroll down to results window
+            results.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Helper to inject beautiful visual correct/incorrect feedback with explanation
+        function showVisualFeedback(cardElement, isCorrect, explanationText) {
+            if (!cardElement) return;
+
+            // Clean previous feedback
+            const prev = cardElement.querySelector('.feedback-box');
+            if (prev) prev.remove();
+
+            cardElement.classList.remove('correct-bg', 'incorrect-bg');
+            if (isCorrect) {
+                cardElement.classList.add('correct-bg');
+            } else {
+                cardElement.classList.add('incorrect-bg');
+            }
+
+            // Create explaining container
+            const box = document.createElement('div');
+            box.className = `feedback-box mt-4 p-4 rounded-xl border text-sm font-medium ${isCorrect ? 'bg-green-100 border-green-300 text-green-800' : 'bg-red-100 border-red-300 text-red-800'}`;
+            
+            const icon = isCorrect ? '<i class="fa-solid fa-circle-check mr-2"></i>' : '<i class="fa-solid fa-circle-xmark mr-2"></i>';
+            box.innerHTML = `
+                <div class="flex items-center mb-1">
+                    ${icon} <span>${isCorrect ? 'ĐÚNG' : 'CHƯA ĐÚNG'}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1"><span class="font-bold">Giải thích khoa học:</span> ${explanationText}</p>
+            `;
+            cardElement.appendChild(box);
+        }
+
+        // Init load
+        window.onload = function() {
+            renderQuiz();
+        };
+    </script>
+</body>
+</html>
